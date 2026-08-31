@@ -157,7 +157,14 @@ export default function LearningPath() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {step.status !== 'completed' && step.status !== 'already_known' ? (
-                        <button type="button" className="btn-primary" onClick={() => startLearning(step.id)}>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            startLearning(step.id)
+                          }}
+                        >
                           Start Learning
                         </button>
                       ) : null}

@@ -140,6 +140,7 @@ export function LearnerProvider({ children }) {
         skillProgress: deriveSkillProgress(analysis, learningPath),
         completedItems: learningPath.steps.filter((s) => s.status === 'already_known').map((s) => s.id),
         view: VIEWS.RESOURCES,
+        resourceFocus: null,
         adaptation: null,
       }))
     } catch (err) {
@@ -150,18 +151,31 @@ export function LearnerProvider({ children }) {
   }, [allowFallback, state.assessmentResult, state.learnerProfile, state.quizAnswers, state.quizQuestions])
 
   const setView = useCallback((view) => {
-    setState((prev) => ({ ...prev, view }))
+    setState((prev) => ({
+      ...prev,
+      view,
+      resourceFocus: view === VIEWS.RESOURCES ? null : prev.resourceFocus,
+    }))
   }, [])
 
   const startLearning = useCallback((stepId) => {
     setState((prev) => {
+      const step = prev.learningPath?.steps?.find((s) => s.id === stepId)
       const steps = prev.learningPath.steps.map((s) => {
         if (s.id === stepId && s.status !== 'completed' && s.status !== 'already_known') {
           return { ...s, status: 'in_progress' }
         }
         return s
       })
-      return { ...prev, learningPath: withNextAction({ ...prev.learningPath, steps }), view: VIEWS.PATH }
+      return {
+        ...prev,
+        learningPath: withNextAction({ ...prev.learningPath, steps }),
+        resourceFocus: {
+          stepId,
+          topic: step?.topic || '',
+        },
+        view: VIEWS.RESOURCES,
+      }
     })
   }, [])
 

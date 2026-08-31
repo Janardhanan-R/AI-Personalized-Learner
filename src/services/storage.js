@@ -16,6 +16,7 @@ export const initialState = {
   view: 'onboarding',
   adaptation: null,
   explanationCache: {},
+  resourceFocus: null,
 }
 
 export function loadState() {
