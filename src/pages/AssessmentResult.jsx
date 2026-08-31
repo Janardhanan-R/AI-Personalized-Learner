@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { useLearner } from '../context/LearnerContext'
 import LoadingScreen from '../components/LoadingScreen'
 import ProgressBar from '../components/ProgressBar'
+import FreeModelNote from '../components/FreeModelNote'
 
 export default function AssessmentResult() {
   const { assessmentResult, generatePathAndRecommendations, loading, error } = useLearner()
@@ -21,6 +22,9 @@ export default function AssessmentResult() {
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 py-10">
       <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Assessment Result</p>
+      <div className="mt-2">
+        <FreeModelNote />
+      </div>
       {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
       <h1 className="mt-3 text-3xl font-semibold">Your Assessment Result</h1>
       <div className="card mt-6">

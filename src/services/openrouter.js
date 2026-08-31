@@ -12,11 +12,12 @@ import { extractJson, learnerContextBlock, normalizeQuiz } from '../utils/helper
 import { formatOpenRouterError } from '../utils/aiError'
 
 const OPENROUTER_PROXY = '/api/openrouter'
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
-const TIMEOUT_MS = 40000
+const DEFAULT_MODEL = 'openrouter/free'
+const TIMEOUT_MS = 90000
 
 function getModel() {
-  return import.meta.env.VITE_OPENROUTER_MODEL || DEFAULT_MODEL
+  const fromEnv = String(import.meta.env.VITE_OPENROUTER_MODEL || '').trim()
+  return fromEnv || DEFAULT_MODEL
 }
 
 function systemJson(task) {
@@ -45,10 +46,17 @@ async function chatCompletion(messages, { json = false, timeout = TIMEOUT_MS } =
 
     const payload = await response.json().catch(() => ({}))
     if (!response.ok) {
-      const apiMessage = payload?.error?.message || payload?.message || `HTTP ${response.status}`
+      const apiMessage =
+        payload?.error?.message ||
+        payload?.message ||
+        (typeof payload === 'string' ? payload : '') ||
+        `HTTP ${response.status}`
       const error = new Error(apiMessage)
       error.status = response.status
-      error.details = payload?.error?.code || payload?.error?.type || ''
+      error.details = [payload?.error?.code, payload?.error?.type, payload?.error?.metadata?.raw]
+        .filter(Boolean)
+        .map(String)
+        .join(' ')
       throw error
     }
     const content = payload?.choices?.[0]?.message?.content
@@ -86,6 +94,7 @@ function failOrFallback(allowFallback, fallbackValue, err) {
   if (allowFallback) return { ...fallbackValue, demoMode: true, error }
   const wrapped = new Error(error)
   wrapped.status = err?.status
+  wrapped.details = err?.details
   throw wrapped
 }
 

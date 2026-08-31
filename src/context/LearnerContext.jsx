@@ -45,7 +45,7 @@ export function LearnerProvider({ children }) {
   const [loading, setLoading] = useState(null)
   const [error, setError] = useState('')
 
-  const allowFallback = state.demoModeEnabled
+  const allowFallback = true
 
   useEffect(() => {
     saveState(state)

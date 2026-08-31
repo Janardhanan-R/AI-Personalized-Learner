@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
+const DEFAULT_MODEL = 'openrouter/free'
 const PLACEHOLDER = /your_openrouter_api_key/i
 
 function parseDotenv(content) {

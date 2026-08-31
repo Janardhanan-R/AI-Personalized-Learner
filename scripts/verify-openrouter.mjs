@@ -2,7 +2,7 @@ import { loadEnv } from 'vite'
 import { resolveOpenRouterConfig } from './openrouter-env.mjs'
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
+const DEFAULT_MODEL = 'openrouter/free'
 
 function resolveKey() {
   const env = loadEnv('development', process.cwd(), '')

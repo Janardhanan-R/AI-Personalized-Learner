@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { DOMAINS, WEEKLY_HOURS } from '../data/constants'
 import { useLearner } from '../context/LearnerContext'
+import FreeModelNote from '../components/FreeModelNote'
 
 const EMPTY = {
   goal: '',
@@ -42,6 +43,9 @@ export default function Onboarding() {
   return (
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-10">
       <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Personalized Learning</p>
+      <div className="mt-2">
+        <FreeModelNote />
+      </div>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">Build Your Personalized Learning Path</h1>
       <p className="mt-3 text-slate-600">
         Tell us about your goal and we&apos;ll create a learning roadmap tailored to your current level.

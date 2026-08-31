@@ -1,17 +1,17 @@
+import { resolveOpenRouterConfig } from './scripts/openrouter-env.mjs'
+import { completeWithFreeFailover, FREE_ROUTER_MODEL } from './scripts/openrouter-free-router.mjs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { resolveOpenRouterConfig } from './scripts/openrouter-env.mjs'
-
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 
 function openRouterProxy(mode) {
   async function handle(req, res) {
     res.setHeader('Content-Type', 'application/json')
     const { apiKey, model } = resolveOpenRouterConfig({ cwd: process.cwd(), mode })
+    const preferredModel = model || FREE_ROUTER_MODEL
 
     if (req.method === 'GET') {
       res.statusCode = 200
-      res.end(JSON.stringify({ configured: Boolean(apiKey), model }))
+      res.end(JSON.stringify({ configured: Boolean(apiKey), model: preferredModel, routing: 'free' }))
       return
     }
 
@@ -37,23 +37,18 @@ function openRouterProxy(mode) {
       const chunks = []
       for await (const chunk of req) chunks.push(chunk)
       const incoming = JSON.parse(Buffer.concat(chunks).toString() || '{}')
-      const { Authorization: _ignoredAuth, ...safeIncoming } = incoming
-      const response = await fetch(OPENROUTER_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'http://localhost:5173',
-          'X-Title': 'AI Personalized Learning Path Recommender',
-        },
-        body: JSON.stringify({
-          ...safeIncoming,
-          model: safeIncoming.model || model,
-        }),
+      const { Authorization: _ignoredAuth, model: _ignoredModel, ...safeIncoming } = incoming
+      const result = await completeWithFreeFailover({
+        apiKey,
+        preferredModel,
+        referer: 'http://localhost:5173',
+        body: safeIncoming,
       })
-      const text = await response.text()
-      res.statusCode = response.status
-      res.end(text)
+      if (result.status >= 400) {
+        console.info(`[openrouter] free-route failed status=${result.status}`)
+      }
+      res.statusCode = result.status
+      res.end(result.text)
     } catch (err) {
       res.statusCode = 502
       res.end(JSON.stringify({ error: { message: err?.message || 'Network request failed' } }))
@@ -64,7 +59,7 @@ function openRouterProxy(mode) {
     name: 'openrouter-proxy',
     configureServer(server) {
       const { apiKey, model } = resolveOpenRouterConfig({ cwd: process.cwd(), mode })
-      console.info(`[openrouter] configured=${Boolean(apiKey)} model=${model}`)
+      console.info(`[openrouter] configured=${Boolean(apiKey)} routing=free model=${model || FREE_ROUTER_MODEL}`)
       server.middlewares.use('/api/openrouter', handle)
     },
     configurePreviewServer(server) {

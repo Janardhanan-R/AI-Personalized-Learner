@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useLearner } from '../context/LearnerContext'
 import LoadingScreen from '../components/LoadingScreen'
 import ProgressBar from '../components/ProgressBar'
+import FreeModelNote from '../components/FreeModelNote'
 
 export default function Quiz() {
   const {
@@ -72,6 +73,9 @@ export default function Quiz() {
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 py-10">
       <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Skill Assessment</p>
+      <div className="mt-2">
+        <FreeModelNote />
+      </div>
       <h1 className="mt-3 text-3xl font-semibold text-slate-900">Quick Skill Assessment</h1>
       <p className="mt-2 text-slate-600">
         Answer these 10 questions so we can understand your current level and personalize your learning path.

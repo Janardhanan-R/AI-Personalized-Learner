@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BookOpen, LayoutDashboard, Menu, MessageCircle, Route, User, X } from 'lucide-react'
 import { VIEWS } from '../data/constants'
 import { useLearner } from '../context/LearnerContext'
+import FreeModelNote from './FreeModelNote'
 
 const NAV = [
   { id: VIEWS.DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
@@ -47,6 +48,9 @@ export default function Layout({ children }) {
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Learning Path</p>
           <h1 className="mt-1 text-lg font-semibold text-slate-900">Path Recommender</h1>
           <p className="mt-2 truncate text-sm text-slate-500">{learnerProfile?.targetRole}</p>
+          <div className="mt-3">
+            <FreeModelNote />
+          </div>
         </div>
         {nav}
       </aside>
@@ -57,6 +61,9 @@ export default function Layout({ children }) {
             <Menu size={20} />
           </button>
           <p className="text-sm font-semibold text-slate-900">Path Recommender</p>
+          <div className="ml-auto">
+            <FreeModelNote />
+          </div>
         </header>
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
       </div>
